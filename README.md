@@ -1,3 +1,3 @@
 # devopscc2026
 # DevOpd
-# PMP
+# PMP 31-32
