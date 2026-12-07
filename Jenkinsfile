@@ -1,30 +1,76 @@
 pipeline {
     agent any
+
+    // GitHub cannot reach a VM at home, so Jenkins checks the repo itself every 2 minutes
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
+    environment {
+        TOMCAT_URL = 'http://tomcat:8080'
+        APP_PATH   = '/dev'
+    }
+
     stages {
-       stage('Start') {
+        stage('Checkout') {
             steps {
-                echo 'Hello, Start'
+                checkout scm
             }
         }
-       stage('Clone') {
-            steps {
-                git url: 'https://github.com/softservedata/devopscc2026.git', branch: 'main', credentialsId: 'github_creds'
-            }
-        }
+
         stage('Build') {
             steps {
-                sh 'mvn -B package -DskipTests'
+                sh 'mvn -B clean package -DskipTests'
             }
         }
-        stage('Unit Test') {
+
+        stage('Unit Tests') {
             steps {
                 sh 'mvn -B test'
             }
-        }
-        stage('Done') {
-            steps {
-                echo 'Finish'
+            post {
+                always {
+                    junit 'target/surefire-reports/*.xml'
+                }
             }
         }
+
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'target/dev.war', fingerprint: true
+            }
+        }
+
+        stage('Deploy to Tomcat') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'tomcat-deployer',
+                                                  usernameVariable: 'TC_USER',
+                                                  passwordVariable: 'TC_PASS')]) {
+                    sh '''
+                        curl --fail -sS -u "$TC_USER:$TC_PASS" -T target/dev.war \
+                          "$TOMCAT_URL/manager/text/deploy?path=$APP_PATH&update=true"
+                    '''
+                }
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                sh '''
+                    for i in $(seq 1 30); do
+                      if curl -fs "$TOMCAT_URL$APP_PATH/api/contacts"; then
+                        echo; echo "Application is UP"; exit 0
+                      fi
+                      sleep 3
+                    done
+                    echo "Application did not start"; exit 1
+                '''
+            }
+        }
+    }
+
+    post {
+        success { echo 'Pipeline finished successfully: http://<VM_IP>:8081/dev/' }
+        failure { echo 'Pipeline failed: check the Console Output' }
     }
 }
