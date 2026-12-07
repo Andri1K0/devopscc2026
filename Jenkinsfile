@@ -1,7 +1,7 @@
 pipeline {
     agent any
 
-    // GitHub cannot reach a VM at home, so Jenkins checks the repo itself every 2 minutes
+    // GitHub  cannot reach a VM at home, so  Jenkins checks the repo  itself every 2 minutes
     triggers {
         pollSCM('H/2 * * * *')
     }
