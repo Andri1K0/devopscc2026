@@ -1,4 +1,4 @@
-# ---------- Stage 1: build ----------
+# ----------   Stage 1: build   ----------
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
