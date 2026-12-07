@@ -24,7 +24,7 @@ public class ContactServiceTest {
         log.info("\t\t@Test checkContacts()");
         //
         List<ContactDto> expected = Arrays.asList(
-                new ContactDto(1, "Ivan", "Ivanov", "ivan@gmail.com", "+380671234567"),
+                new ContactDto(1, "Ivan", "Ivanenko", "ivan@gmail.com", "+380671234567"),
                 new ContactDto(2, "Petro", "Petrov", "petro@gmail.com", "+380631234567")
         );
         List<ContactDto> actual = contactService.listContact();
