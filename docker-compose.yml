@@ -1,0 +1,11 @@
+# Runs the application in Docker.
+#  - locally:  docker compose up -d --build
+#  - in CD:    IMAGE=ghcr.io/<owner>/<repo>:latest docker compose up -d --no-build
+services:
+  app:
+    image: ${IMAGE:-devopscc-app:local}
+    build: .
+    container_name: contact-app
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
